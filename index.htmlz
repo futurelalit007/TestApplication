@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue Management Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2>Issue Portal</h2>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">Dashboard</button>
+                <button class="nav-item" data-view="issues">Issues</button>
+                <button class="nav-item" data-view="analytics">Analytics</button>
+                <button class="nav-item" data-view="integration">Integration</button>
+                <button class="nav-item" data-view="admin">Admin</button>
+            </div>
+            <div class="nav-user">
+                <div class="user-avatar">JS</div>
+                <span class="user-name">John Smith</span>
+                <button id="theme-toggle" class="btn btn--sm">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="main-content">
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view active">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Dashboard Overview</h1>
+                    <button id="add-issue-btn" class="btn btn--primary">+ Add New Issue</button>
+                </div>
+                
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-title">Total Active Issues</div>
+                        <div class="kpi-value" id="total-issues">9</div>
+                        <div class="kpi-trend">📈 +2 from last week</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Overdue Issues</div>
+                        <div class="kpi-value overdue" id="overdue-issues">1</div>
+                        <div class="kpi-trend">⚠️ Needs attention</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Resolved This Month</div>
+                        <div class="kpi-value resolved" id="resolved-month">8</div>
+                        <div class="kpi-trend">✅ On track</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Avg Resolution Time</div>
+                        <div class="kpi-value" id="avg-resolution">12 days</div>
+                        <div class="kpi-trend">⏱️ Improving</div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content Grid -->
+                <div class="dashboard-grid">
+                    <!-- Recent Activity -->
+                    <div class="card dashboard-card">
+                        <div class="card__header">
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="activity-list" id="recent-activity">
+                                <!-- Activity items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="card dashboard-card">
+                        <div class="card__header">
+                            <h3>Issues by Status</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="status-chart-container" style="position: relative; height: 200px;">
+                                <canvas id="status-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issues View -->
+        <div id="issues-view" class="view">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Issue Management</h1>
+                    <div class="header-actions">
+                        <button id="filter-btn" class="btn btn--outline">🔍 Filter</button>
+                        <button id="export-btn" class="btn btn--outline">📊 Export</button>
+                        <button id="add-issue-btn-2" class="btn btn--primary">+ Add Issue</button>
+                    </div>
+                </div>
+
+                <!-- Filters Panel -->
+                <div id="filters-panel" class="filters-panel hidden">
+                    <div class="filter-group">
+                        <label class="form-label">Status</label>
+                        <select id="status-filter" class="form-control">
+                            <option value="">All Statuses</option>
+                            <option value="New">New</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Under Review">Under Review</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="form-label">Category</label>
+                        <select id="category-filter" class="form-control">
+                            <option value="">All Categories</option>
+                            <option value="IT">IT</option>
+                            <option value="Financial">Financial</option>
+                            <option value="Operational">Operational</option>
+                            <option value="HR">HR</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Documentation">Documentation</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="form-label">Business Unit</label>
+                        <select id="unit-filter" class="form-control">
+                            <option value="">All Units</option>
+                            <option value="IT">IT</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                            <option value="HR">HR</option>
+                            <option value="Marketing">Marketing</option>
+                        </select>
+                    </div>
+                    <button id="clear-filters" class="btn btn--secondary">Clear Filters</button>
+                </div>
+
+                <!-- Issues Table -->
+                <div class="card">
+                    <div class="issues-table-container">
+                        <table class="issues-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Category</th>
+                                    <th>Owner</th>
+                                    <th>Due Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="issues-table-body">
+                                <!-- Issues will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics View -->
+        <div id="analytics-view" class="view">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Analytics & Reporting</h1>
+                    <div class="header-actions">
+                        <select id="analytics-period" class="form-control">
+                            <option value="6months">Last 6 Months</option>
+                            <option value="3months">Last 3 Months</option>
+                            <option value="1month">Last Month</option>
+                        </select>
+                        <button id="export-analytics" class="btn btn--primary">Export Report</button>
+                    </div>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="card analytics-card">
+                        <div class="card__header">
+                            <h3>Issue Trends</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="trend-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card analytics-card">
+                        <div class="card__header">
+                            <h3>Issues by Category</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="category-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card analytics-card">
+                        <div class="card__header">
+                            <h3>Performance Metrics</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="metrics-grid">
+                                <div class="metric-item">
+                                    <div class="metric-label">Resolution Rate</div>
+                                    <div class="metric-value">85%</div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-label">On-Time Completion</div>
+                                    <div class="metric-value">78%</div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-label">Team Adoption</div>
+                                    <div class="metric-value">92%</div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-label">User Satisfaction</div>
+                                    <div class="metric-value">4.3/5</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card analytics-card">
+                        <div class="card__header">
+                            <h3>Business Unit Performance</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="unit-performance">
+                                <div class="unit-item">
+                                    <span class="unit-name">IT</span>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 88%;"></div>
+                                    </div>
+                                    <span class="unit-score">88%</span>
+                                </div>
+                                <div class="unit-item">
+                                    <span class="unit-name">Finance</span>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 92%;"></div>
+                                    </div>
+                                    <span class="unit-score">92%</span>
+                                </div>
+                                <div class="unit-item">
+                                    <span class="unit-name">HR</span>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 85%;"></div>
+                                    </div>
+                                    <span class="unit-score">85%</span>
+                                </div>
+                                <div class="unit-item">
+                                    <span class="unit-name">Marketing</span>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 76%;"></div>
+                                    </div>
+                                    <span class="unit-score">76%</span>
+                                </div>
+                                <div class="unit-item">
+                                    <span class="unit-name">Operations</span>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 82%;"></div>
+                                    </div>
+                                    <span class="unit-score">82%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration View -->
+        <div id="integration-view" class="view">
+            <div class="container">
+                <div class="page-header">
+                    <h1>System Integration</h1>
+                    <button id="sync-helios" class="btn btn--primary">🔄 Sync Now</button>
+                </div>
+
+                <div class="integration-grid">
+                    <div class="card integration-card">
+                        <div class="card__header">
+                            <h3>Helios Integration Status</h3>
+                            <div class="status status--success">Connected</div>
+                        </div>
+                        <div class="card__body">
+                            <div class="integration-details">
+                                <div class="detail-item">
+                                    <span class="detail-label">Last Sync:</span>
+                                    <span class="detail-value">Sep 29, 2025 19:30</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Synced Issues:</span>
+                                    <span class="detail-value">45</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Pending Sync:</span>
+                                    <span class="detail-value">3</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">API Version:</span>
+                                    <span class="detail-value">v2.1</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Webhook Status:</span>
+                                    <span class="status status--success">Active</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card integration-card">
+                        <div class="card__header">
+                            <h3>API Endpoints</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="api-endpoints">
+                                <div class="endpoint-item">
+                                    <span class="method get">GET</span>
+                                    <span class="endpoint-path">/api/issues</span>
+                                    <div class="endpoint-desc">Retrieve all issues</div>
+                                </div>
+                                <div class="endpoint-item">
+                                    <span class="method post">POST</span>
+                                    <span class="endpoint-path">/api/issues</span>
+                                    <div class="endpoint-desc">Create new issue</div>
+                                </div>
+                                <div class="endpoint-item">
+                                    <span class="method put">PUT</span>
+                                    <span class="endpoint-path">/api/issues/{id}</span>
+                                    <div class="endpoint-desc">Update existing issue</div>
+                                </div>
+                                <div class="endpoint-item">
+                                    <span class="method post">POST</span>
+                                    <span class="endpoint-path">/api/sync/helios</span>
+                                    <div class="endpoint-desc">Sync with Helios system</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card integration-card">
+                        <div class="card__header">
+                            <h3>Sync History</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="sync-history">
+                                <div class="sync-item">
+                                    <div class="sync-time">Sep 29, 2025 19:30</div>
+                                    <div class="sync-status success">✅ Successful</div>
+                                    <div class="sync-details">45 issues synced</div>
+                                </div>
+                                <div class="sync-item">
+                                    <div class="sync-time">Sep 29, 2025 13:30</div>
+                                    <div class="sync-status success">✅ Successful</div>
+                                    <div class="sync-details">42 issues synced</div>
+                                </div>
+                                <div class="sync-item">
+                                    <div class="sync-time">Sep 28, 2025 19:30</div>
+                                    <div class="sync-status success">✅ Successful</div>
+                                    <div class="sync-details">38 issues synced</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin View -->
+        <div id="admin-view" class="view">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Administration</h1>
+                    <button id="add-user-btn" class="btn btn--primary">+ Add User</button>
+                </div>
+
+                <div class="admin-grid">
+                    <div class="card admin-card">
+                        <div class="card__header">
+                            <h3>User Management</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="users-table-container">
+                                <table class="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Department</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="users-table-body">
+                                        <!-- Users will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card admin-card">
+                        <div class="card__header">
+                            <h3>System Configuration</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="config-settings">
+                                <div class="setting-item">
+                                    <label class="form-label">Automatic Notifications</label>
+                                    <select class="form-control">
+                                        <option value="enabled">Enabled</option>
+                                        <option value="disabled">Disabled</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <label class="form-label">Default Issue Priority</label>
+                                    <select class="form-control">
+                                        <option value="Low">Low</option>
+                                        <option value="Medium">Medium</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <label class="form-label">Auto-assign New Issues</label>
+                                    <select class="form-control">
+                                        <option value="false">Manual Assignment</option>
+                                        <option value="true">Auto Assignment</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn--primary">Save Settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Issue Creation/Editing -->
+    <div id="issue-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New Issue</h3>
+                <button id="close-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="issue-form">
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" id="issue-title" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="issue-description" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select id="issue-category" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option value="IT">IT</option>
+                                <option value="Financial">Financial</option>
+                                <option value="Operational">Operational</option>
+                                <option value="HR">HR</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Documentation">Documentation</option>
+                                <option value="Compliance">Compliance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Priority</label>
+                            <select id="issue-priority" class="form-control" required>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Business Unit</label>
+                            <select id="issue-unit" class="form-control" required>
+                                <option value="">Select Unit</option>
+                                <option value="IT">IT</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Operations">Operations</option>
+                                <option value="HR">HR</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Legal">Legal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Estimated Impact</label>
+                            <select id="issue-impact" class="form-control" required>
+                                <option value="Minimal">Minimal</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Assign To</label>
+                            <select id="issue-owner" class="form-control" required>
+                                <option value="">Select Owner</option>
+                                <option value="John Smith">John Smith</option>
+                                <option value="Sarah Johnson">Sarah Johnson</option>
+                                <option value="Mike Wilson">Mike Wilson</option>
+                                <option value="Emily Davis">Emily Davis</option>
+                                <option value="David Brown">David Brown</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" id="issue-due-date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancel-issue" class="btn btn--outline">Cancel</button>
+                        <button type="submit" class="btn btn--primary">Save Issue</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notifications" class="notifications"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

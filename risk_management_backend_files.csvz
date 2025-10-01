@@ -1,0 +1,14 @@
+filename,path,type,description,size_est
+server.js,./,Main Server,"Express server setup with middleware, routes, and error handling",2KB
+package.json,./,Configuration,Node.js dependencies and scripts,1KB
+Issue.js,./models/,Database Model,MongoDB schema for issues with validation and virtuals,5KB
+User.js,./models/,Database Model,User model with authentication and roles,3KB
+Analytics.js,./models/,Database Model,Analytics and metrics data model,2KB
+issues.js,./routes/,API Routes,Complete CRUD operations for issues with filtering,8KB
+integration.js,./routes/,API Routes,"Helios integration, webhooks, and data export",12KB
+auth.js,./middleware/,Middleware,JWT authentication and role-based authorization,2KB
+.env.example,./,Configuration,Environment variables template,1KB
+Dockerfile,./,Deployment,Docker container configuration,1KB
+docker-compose.yml,./,Deployment,Complete development environment setup,2KB
+k8s-deployment.yaml,./k8s/,Deployment,Kubernetes production deployment manifests,2KB
+README.md,./,Documentation,Complete implementation and deployment guide,15KB
